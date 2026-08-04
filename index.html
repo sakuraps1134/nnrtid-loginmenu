@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>西鉄電車 列車在線位置案内</title>
+
+  <!-- === アイコンの設定 === -->
+  <!-- ファビコン (標準) -->
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  <!-- スマホのホーム画面追加用アイコン (Apple Touch Icon) -->
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <!-- Android / Chrome 用設定 -->
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    /* デザイン定義（西鉄風カラーをイメージ） */
+    :root {
+      --primary-color: #004b97; /* 西鉄ブルー風 */
+      --accent-color: #e60012;  /* アクセント（赤） */
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-color: #333333;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      padding: 30px 25px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .header {
+      margin-bottom: 25px;
+    }
+
+    .header h1 {
+      font-size: 1.4rem;
+      color: var(--primary-color);
+      margin-top: 10px;
+    }
+
+    .logo-mark {
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: var(--primary-color);
+      letter-spacing: 2px;
+    }
+
+    /* 画面の切り替え設定 */
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+
+    /* フォーム・ボタンの装飾 */
+    .input-group {
+      margin-bottom: 20px;
+    }
+
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      padding: 12px 15px;
+      font-size: 1rem;
+      border: 2px solid #dddddd;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    input:focus {
+      border-color: var(--primary-color);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-line {
+      margin-bottom: 12px;
+      display: block;
+      text-decoration: none;
+      line-height: 48px;
+      height: 48px;
+      padding: 0;
+    }
+
+    .btn-dazaifu {
+      background-color: #8c1d40; /* 太宰府線イメージカラー */
+    }
+
+    .btn-amagi {
+      background-color: #2e7d32; /* 甘木線イメージカラー */
+    }
+
+    .error-msg {
+      color: var(--accent-color);
+      font-size: 0.85rem;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .logout-link {
+      display: inline-block;
+      margin-top: 20px;
+      color: #666;
+      font-size: 0.85rem;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="logo-mark">NISHITETSU</div>
+      <h1>列車在線位置案内</h1>
+    </div>
+
+    <!-- === ログイン画面 === -->
+    <div id="login-view" class="view active">
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="input-group">
+          <input type="password" id="login-code" placeholder="ログインコードを入力" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn">ログイン</button>
+        <p id="error-msg" class="error-msg">コードが正しくありません</p>
+      </form>
+    </div>
+
+    <!-- === 路線選択画面（メニュー） === -->
+    <div id="menu-view" class="view">
+      <p style="margin-bottom: 15px; font-size: 0.9rem; color: #666;">路線を選択してください</p>
+      
+      <a href="#" onclick="openLine('https://sakuraps1134.github.io/nishitetsu-tid/')" class="btn btn-line">
+        天神大牟田線
+      </a>
+      <a href="#" onclick="openLine('https://sakuraps1134.github.io/nishitetsu-tid-dazaifu/')" class="btn btn-line btn-dazaifu">
+        太宰府線
+      </a>
+      <a href="#" onclick="openLine('https://sakuraps1134.github.io/nishitetsu-tid-amagi/')" class="btn btn-line btn-amagi">
+        甘木線
+      </a>
+
+      <span class="logout-link" onclick="logout()">ログアウト</span>
+    </div>
+  </div>
+
+  <script>
+    // 認証コードの設定（ここを任意のコードに変更してください）
+    const CORRECT_CODE = "10106"; 
+    
+    // 子サイトに引き渡す簡易認証キー（任意に変更可）
+    const AUTH_KEY = "vfnhahvbukabyuairyiaer8478qhuiha9p9"; 
+
+    // 画面読み込み時にログイン状態をチェック
+    window.onload = function() {
+      if (sessionStorage.getItem("isLoggedIn") === "true") {
+        showMenu();
+      }
+    };
+
+    // ログイン処理
+    function handleLogin(event) {
+      event.preventDefault();
+      const inputCode = document.getElementById("login-code").value;
+      const errorMsg = document.getElementById("error-msg");
+
+      if (inputCode === CORRECT_CODE) {
+        sessionStorage.setItem("isLoggedIn", "true");
+        errorMsg.style.display = "none";
+        showMenu();
+      } else {
+        errorMsg.style.display = "block";
+      }
+    }
+
+    // メニュー表示切り替え
+    function showMenu() {
+      document.getElementById("login-view").classList.remove("active");
+      document.getElementById("menu-view").classList.add("active");
+    }
+
+    // ログアウト処理
+    function logout() {
+      sessionStorage.removeItem("isLoggedIn");
+      document.getElementById("login-code").value = "";
+      document.getElementById("menu-view").classList.remove("active");
+      document.getElementById("login-view").classList.add("active");
+    }
+
+    // 路線リンクを開く処理（対策案Aの認証用パラメータを付与）
+    function openLine(baseUrl) {
+      const targetUrl = `${baseUrl}?auth=${AUTH_KEY}`;
+      window.location.href = targetUrl;
+    }
+  </script>
+</body>
+</html>
