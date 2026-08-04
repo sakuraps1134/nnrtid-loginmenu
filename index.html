@@ -6,9 +6,9 @@
   <title>西鉄電車 列車在線位置案内</title>
 
   <!-- === アイコンの設定 === -->
-  <link rel="icon" href="favicon.ico" type="image/x-icon">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="https://raw.githubusercontent.com/sakuraps1134/nnrtid-loginmenu/main/iconnishitetsu.PNG" type="image/x-icon">
+  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/sakuraps1134/nnrtid-loginmenu/main/iconnishitetsu.PNG">
+  <link rel="manifest" href="">
 
   <style>
     /* 業務システム風ライトモード（白背景ベース・西鉄カラー） */
@@ -268,16 +268,16 @@
     <!-- ヘッダー -->
     <div class="system-header">
       <div class="system-title">列車在線位置案内</div>
-      <div class="system-sub">NISHITETSU TID</div>
+      <div class="system-sub">西日本鉄道</div>
     </div>
 
     <div class="system-body">
       <!-- === ログイン画面 === -->
       <div id="login-view" class="view active">
-        <div class="section-title">システム認証</div>
+        <div class="section-title">ログイン認証</div>
         <form id="login-form" onsubmit="handleLogin(event)">
           <label class="input-label" for="login-code">アクセスコード入力</label>
-          <input type="password" id="login-code" placeholder="••••" required autocomplete="off" autofocus>
+          <input type="password" id="login-code" placeholder="" required autocomplete="off" autofocus>
           <button type="submit" class="btn-submit">ログイン</button>
           <p id="error-msg" class="error-msg">認証エラー: 認証コードが正しくありません</p>
         </form>
@@ -285,7 +285,7 @@
 
       <!-- === 路線選択画面（メニュー） === -->
       <div id="menu-view" class="view">
-        <div class="section-title">対象路線を選択してください</div>
+        <div class="section-title">路線を選択してください</div>
         
         <div class="line-list">
           <!-- 天神大牟田線 (T) -->
@@ -323,7 +323,7 @@
 
     <!-- フッター -->
     <div class="system-footer">
-      <span id="system-status">STATUS: ONLINE</span>
+      <span id="system-status">ver1.0</span>
       <span id="logout-container" style="display: none;">
         <span class="logout-btn" onclick="logout()">ログアウト</span>
       </span>
